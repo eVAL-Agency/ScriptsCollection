@@ -2,6 +2,12 @@
 #
 # Install Gitlab Runner [Linux]
 #
+# This script requires an install token, to generate one,
+# browse to your Gitlab instance, Admin -> CI/CD -> Runners
+# and "Create instance runner".
+#
+# Upon creating the runner, "Step 1" will list the URL and TOKEN.
+#
 # Syntax:
 #   SERVER=--url=... - Fully resolved URL of Gitlab server, including http(s)://
 #   GITLAB_TOKEN (environmental variable) - Registration token for the Gitlab server (REQUIRED)
@@ -37,6 +43,7 @@
 # @TRMM-TIMEOUT 120
 #
 # Changelog:
+#   2026.12.04 - Update documentation to provide guidance when running the script with no arguments
 #   2026.09.22 - Original Release
 #
 
