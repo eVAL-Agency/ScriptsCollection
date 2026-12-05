@@ -6,6 +6,9 @@
 
 ##
 # Setup the Zabbix repo for this OS, shared between agent, agent2, server, and proxy.
+#
+# Changelog:
+#   2026.12.04 - Add support for Zabbix 8.0
 function zabbix_repo_setup() {
 	local ZABBIX_VERSION="$1"
 	local OS_NAME="$(os)"
@@ -17,26 +20,33 @@ function zabbix_repo_setup() {
 	fi
 
 	case "${ZABBIX_VERSION}_${OS_NAME}" in
-		"7.2_almalinux" ) local SRC="https://repo.zabbix.com/zabbix/7.2/release/alma/${OS_VERSION}/noarch/zabbix-release-latest-7.2.el${OS_VERSION}.noarch.rpm";;
-		"7.2_debian" ) local SRC="https://repo.zabbix.com/zabbix/7.2/release/debian/pool/main/z/zabbix-release/zabbix-release_latest_7.2+debian${OS_VERSION}_all.deb";;
-		"7.2_raspbian" ) local SRC="https://repo.zabbix.com/zabbix/7.2/release/raspbian/pool/main/z/zabbix-release/zabbix-release_latest_7.2+debian${OS_VERSION}_all.deb";;
-		"7.2_rhel" ) local SRC="https://repo.zabbix.com/zabbix/7.2/release/rhel/${OS_VERSION}/noarch/zabbix-release-latest-7.2.el${OS_VERSION}.noarch.rpm";;
-		"7.2_rocky" ) local SRC="https://repo.zabbix.com/zabbix/7.2/release/rocky/${OS_VERSION}/noarch/zabbix-release-latest-7.2.el${OS_VERSION}.noarch.rpm";;
-		"7.2_ubuntu" ) local SRC="https://repo.zabbix.com/zabbix/7.2/release/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_7.2+ubuntu${OS_VERSION}.04_all.deb";;
+		"8.0_almalinux" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/alma/${OS_VERSION}/noarch/zabbix-release-latest-${ZABBIX_VERSION}.el${OS_VERSION}.noarch.rpm";;
+		"8.0_debian" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/debian/pool/main/z/zabbix-release/zabbix-release_latest_${ZABBIX_VERSION}+debian${OS_VERSION}_all.deb";;
+		"8.0_raspbian" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/raspbian/pool/main/z/zabbix-release/zabbix-release_latest_${ZABBIX_VERSION}+debian${OS_VERSION}_all.deb";;
+		"8.0_rhel" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/rhel/${OS_VERSION}/noarch/zabbix-release-latest-${ZABBIX_VERSION}.el${OS_VERSION}.noarch.rpm";;
+		"8.0_rocky" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/rocky/${OS_VERSION}/noarch/zabbix-release-latest-${ZABBIX_VERSION}.el${OS_VERSION}.noarch.rpm";;
+		"8.0_ubuntu" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_${ZABBIX_VERSION}+ubuntu${OS_VERSION}.04_all.deb";;
 
-		"7.0_almalinux" ) local SRC="https://repo.zabbix.com/zabbix/7.0/alma/${OS_VERSION}/x86_64/zabbix-release-latest-7.0.el${OS_VERSION}.noarch.rpm";;
-		"7.0_debian" ) local SRC="https://repo.zabbix.com/zabbix/7.0/debian/pool/main/z/zabbix-release/zabbix-release_latest_7.0+debian${OS_VERSION}_all.deb";;
-		"7.0_raspbian" ) local SRC="https://repo.zabbix.com/zabbix/7.0/raspbian/pool/main/z/zabbix-release/zabbix-release_latest_7.0+debian${OS_VERSION}_all.deb";;
-		"7.0_rhel" ) local SRC="https://repo.zabbix.com/zabbix/7.0/rhel/${OS_VERSION}/x86_64/zabbix-release-latest-7.0.el${OS_VERSION}.noarch.rpm";;
-		"7.0_rocky" ) local SRC="https://repo.zabbix.com/zabbix/7.0/rocky/${OS_VERSION}/x86_64/zabbix-release-latest-7.0.el${OS_VERSION}.noarch.rpm";;
-		"7.0_ubuntu" ) local SRC="https://repo.zabbix.com/zabbix/7.0/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_7.0+ubuntu${OS_VERSION}.04_all.deb";;
+		"7.2_almalinux" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/alma/${OS_VERSION}/noarch/zabbix-release-latest-${ZABBIX_VERSION}.el${OS_VERSION}.noarch.rpm";;
+		"7.2_debian" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/debian/pool/main/z/zabbix-release/zabbix-release_latest_${ZABBIX_VERSION}+debian${OS_VERSION}_all.deb";;
+		"7.2_raspbian" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/raspbian/pool/main/z/zabbix-release/zabbix-release_latest_${ZABBIX_VERSION}+debian${OS_VERSION}_all.deb";;
+		"7.2_rhel" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/rhel/${OS_VERSION}/noarch/zabbix-release-latest-${ZABBIX_VERSION}.el${OS_VERSION}.noarch.rpm";;
+		"7.2_rocky" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/rocky/${OS_VERSION}/noarch/zabbix-release-latest-${ZABBIX_VERSION}.el${OS_VERSION}.noarch.rpm";;
+		"7.2_ubuntu" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_${ZABBIX_VERSION}+ubuntu${OS_VERSION}.04_all.deb";;
 
-		"6.0_almalinux" ) local SRC="https://repo.zabbix.com/zabbix/6.0/rhel/${OS_VERSION}/x86_64/zabbix-release-latest-6.0.el${OS_VERSION}.noarch.rpm";;
-		"6.0_debian" ) local SRC="https://repo.zabbix.com/zabbix/6.0/debian/pool/main/z/zabbix-release/zabbix-release_latest_6.0+debian${OS_VERSION}_all.deb";;
-		"6.0_raspbian" ) local SRC="https://repo.zabbix.com/zabbix/6.0/raspbian/pool/main/z/zabbix-release/zabbix-release_latest_6.0+debian${OS_VERSION}_all.deb";;
-		"6.0_rhel" ) local SRC="https://repo.zabbix.com/zabbix/6.0/rhel/${OS_VERSION}/x86_64/zabbix-release-latest-6.0.el${OS_VERSION}.noarch.rpm";;
-		"6.0_rocky" ) local SRC="https://repo.zabbix.com/zabbix/6.0/rocky/${OS_VERSION}/x86_64/zabbix-release-latest-6.0.el${OS_VERSION}.noarch.rpm";;
-		"6.0_ubuntu" ) local SRC="https://repo.zabbix.com/zabbix/6.0/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_6.0+ubuntu${OS_VERSION}.04_all.deb";;
+		"7.0_almalinux" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/alma/${OS_VERSION}/x86_64/zabbix-release-latest-7.0.el${OS_VERSION}.noarch.rpm";;
+		"7.0_debian" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/debian/pool/main/z/zabbix-release/zabbix-release_latest_7.0+debian${OS_VERSION}_all.deb";;
+		"7.0_raspbian" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/raspbian/pool/main/z/zabbix-release/zabbix-release_latest_7.0+debian${OS_VERSION}_all.deb";;
+		"7.0_rhel" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/rhel/${OS_VERSION}/x86_64/zabbix-release-latest-7.0.el${OS_VERSION}.noarch.rpm";;
+		"7.0_rocky" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/rocky/${OS_VERSION}/x86_64/zabbix-release-latest-7.0.el${OS_VERSION}.noarch.rpm";;
+		"7.0_ubuntu" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_7.0+ubuntu${OS_VERSION}.04_all.deb";;
+
+		"6.0_almalinux" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/rhel/${OS_VERSION}/x86_64/zabbix-release-latest-6.0.el${OS_VERSION}.noarch.rpm";;
+		"6.0_debian" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/debian/pool/main/z/zabbix-release/zabbix-release_latest_6.0+debian${OS_VERSION}_all.deb";;
+		"6.0_raspbian" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/raspbian/pool/main/z/zabbix-release/zabbix-release_latest_6.0+debian${OS_VERSION}_all.deb";;
+		"6.0_rhel" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/rhel/${OS_VERSION}/x86_64/zabbix-release-latest-6.0.el${OS_VERSION}.noarch.rpm";;
+		"6.0_rocky" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/rocky/${OS_VERSION}/x86_64/zabbix-release-latest-6.0.el${OS_VERSION}.noarch.rpm";;
+		"6.0_ubuntu" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_6.0+ubuntu${OS_VERSION}.04_all.deb";;
 	esac
 
 	local FILE="$(basename "$SRC")"

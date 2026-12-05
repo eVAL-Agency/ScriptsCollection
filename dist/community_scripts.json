@@ -328,7 +328,7 @@
         "name": "Install Zabbix Agent2 [Linux]",
         "syntax": [
             "--noninteractive  - Run in non-interactive mode, (will not ask for prompts)",
-            "--version=<string> - Version of Zabbix to install (5.0|6.0|7.0|latest) DEFAULT=7.0",
+            "--version=<string> - Version of Zabbix to install (5.0|6.0|7.0|8.0|latest) DEFAULT=latest",
             "--server=<string> - Hostname or IP of Zabbix server (optional unless non-interactive)",
             "--hostname=<string> - Hostname of local device for matching with a Zabbix host entry (optional unless non-interactive)"
         ],

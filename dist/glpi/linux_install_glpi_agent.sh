@@ -38,6 +38,7 @@
 # @TRMM-TIMEOUT 120
 #
 # Changelog:
+#   2026.11.25 - Ensure curl is available
 #   2026.09.13 - Switch to using log_* functions
 #   2026.07.01 - Initial release
 

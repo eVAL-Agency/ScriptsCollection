@@ -9,7 +9,7 @@
 #
 # Syntax:
 #   NONINTERACTIVE=--noninteractive - Run in non-interactive mode, (will not ask for prompts)
-#   VERSION=--version=<string> - Version of Zabbix to install (5.0|6.0|7.0|latest) DEFAULT=7.0
+#   VERSION=--version=<string> - Version of Zabbix to install (5.0|6.0|7.0|8.0|latest) DEFAULT=latest
 #   ZABBIX_SERVER=--server=<string> - Hostname or IP of Zabbix server (optional unless non-interactive)
 #   ZABBIX_AGENT_HOSTNAME=--hostname=<string> - Hostname of local device for matching with a Zabbix host entry (optional unless non-interactive)
 #
@@ -42,12 +42,15 @@
 # @TRMM-TIMEOUT 120
 #
 # Changelog:
-#   20250130 - Change category to Monitoring
-#   20250101 - Initial release
+#   2026.12.04 - Only install agent2 plugins whose monitoring target is present on the host
+#   2026.12.04 - Bump latest to 8.0
+#   2025.01.30 - Change category to Monitoring
+#   2025.01.01 - Initial release
 
 # scriptlet:_common/require_root.sh
 # scriptlet:zabbix/repo-setup.sh
 # scriptlet:_common/package_install.sh
+# scriptlet:_common/cmd_exists.sh
 # scriptlet:_common/setconfigfile_orappend.sh
 # scriptlet:_common/prompt_text.sh
 # scriptlet:_common/print_header.sh
@@ -60,7 +63,7 @@ ZABBIX_AGENT_CONFIGURATION_EXTRAS="/etc/zabbix/zabbix_agent2.d"
 # compile:argparse
 
 if [ "$VERSION" == "latest" ]; then
-	VERSION="7.2"
+	VERSION="8.0"
 fi
 
 # User prompts (if not in non-interactive mode)
@@ -84,7 +87,42 @@ fi
 zabbix_repo_setup "$VERSION"
 
 # Install the agent
-package_install "zabbix-agent2" "zabbix-agent2-plugin-*"
+package_install "zabbix-agent2"
+
+# Install only the agent2 plugins whose monitoring target is present on this host.
+# The plugin packages exist in the repo regardless of what is installed locally, but
+# plugins for absent targets (e.g. mssql without unixODBC) can prevent the agent
+# from starting, so gate each plugin on its underlying target binary.
+# ember-plus monitors network Ember Plus meters and is intentionally not installed.
+ZABBIX_AGENT2_PLUGINS=(
+	"ceph=ceph"
+	"mongodb=mongod|mongo"
+	"mssql=odbcinst"
+	"nvidia-gpu=nvidia-smi"
+	"postgresql=psql|postgres"
+)
+ZABBIX_AGENT2_PLUGINS_INSTALLED=""
+ZABBIX_AGENT2_PLUGINS_SKIPPED=""
+for PLUGIN_SPEC in "${ZABBIX_AGENT2_PLUGINS[@]}"; do
+	PLUGIN="${PLUGIN_SPEC%%=*}"
+	PLUGIN_TARGETS="${PLUGIN_SPEC#*=}"
+	PLUGIN_TARGET_FOUND=0
+	OLD_IFS="$IFS"; IFS='|'
+	for PLUGIN_TARGET in $PLUGIN_TARGETS; do
+		if cmd_exists "$PLUGIN_TARGET"; then
+			PLUGIN_TARGET_FOUND=1
+			break
+		fi
+	done
+	IFS="$OLD_IFS"
+	if [ "$PLUGIN_TARGET_FOUND" -eq 1 ]; then
+		package_install "zabbix-agent2-plugin-${PLUGIN}"
+		ZABBIX_AGENT2_PLUGINS_INSTALLED="${ZABBIX_AGENT2_PLUGINS_INSTALLED} ${PLUGIN}"
+	else
+		echo "Plugin skipped, monitoring target not found on this host: zabbix-agent2-plugin-${PLUGIN} (looked for: ${PLUGIN_TARGETS//|/, })"
+		ZABBIX_AGENT2_PLUGINS_SKIPPED="${ZABBIX_AGENT2_PLUGINS_SKIPPED} ${PLUGIN}"
+	fi
+done
 
 # Ensure the extra defines directory exists
 [ -d "$ZABBIX_AGENT_CONFIGURATION_EXTRAS" ] || mkdir -p "$ZABBIX_AGENT_CONFIGURATION_EXTRAS"
@@ -100,8 +138,10 @@ systemctl restart zabbix-agent2
 systemctl enable zabbix-agent2
 
 print_header 'Zabbix agent2 installed'
-echo "Agent Version:   $VERSION"
-echo "Zabbix Server:   $ZABBIX_SERVER"
-echo "Device Hostname: $ZABBIX_AGENT_HOSTNAME"
+echo "Agent Version:     $VERSION"
+echo "Zabbix Server:     $ZABBIX_SERVER"
+echo "Device Hostname:   $ZABBIX_AGENT_HOSTNAME"
+echo "Plugins Installed: ${ZABBIX_AGENT2_PLUGINS_INSTALLED:-none}"
+echo "Plugins Skipped:   ${ZABBIX_AGENT2_PLUGINS_SKIPPED:-none}"
 echo ''
 echo 'If you have not done so already, please create a new Host in Zabbix for this device.'

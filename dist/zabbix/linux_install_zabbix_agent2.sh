@@ -9,7 +9,7 @@
 #
 # Syntax:
 #   --noninteractive  - Run in non-interactive mode, (will not ask for prompts)
-#   --version=<string> - Version of Zabbix to install (5.0|6.0|7.0|latest) DEFAULT=7.0
+#   --version=<string> - Version of Zabbix to install (5.0|6.0|7.0|8.0|latest) DEFAULT=latest
 #   --server=<string> - Hostname or IP of Zabbix server (optional unless non-interactive)
 #   --hostname=<string> - Hostname of local device for matching with a Zabbix host entry (optional unless non-interactive)
 #
@@ -42,8 +42,10 @@
 # @TRMM-TIMEOUT 120
 #
 # Changelog:
-#   20250130 - Change category to Monitoring
-#   20250101 - Initial release
+#   2026.12.04 - Only install agent2 plugins whose monitoring target is present on the host
+#   2026.12.04 - Bump latest to 8.0
+#   2025.01.30 - Change category to Monitoring
+#   2025.01.01 - Initial release
 
 ##
 # Simple check to enforce the script to be run as root
@@ -577,6 +579,9 @@ function package_install_if() {
 
 ##
 # Setup the Zabbix repo for this OS, shared between agent, agent2, server, and proxy.
+#
+# Changelog:
+#   2026.12.04 - Add support for Zabbix 8.0
 function zabbix_repo_setup() {
 	local ZABBIX_VERSION="$1"
 	local OS_NAME="$(os)"
@@ -588,26 +593,33 @@ function zabbix_repo_setup() {
 	fi
 
 	case "${ZABBIX_VERSION}_${OS_NAME}" in
-		"7.2_almalinux" ) local SRC="https://repo.zabbix.com/zabbix/7.2/release/alma/${OS_VERSION}/noarch/zabbix-release-latest-7.2.el${OS_VERSION}.noarch.rpm";;
-		"7.2_debian" ) local SRC="https://repo.zabbix.com/zabbix/7.2/release/debian/pool/main/z/zabbix-release/zabbix-release_latest_7.2+debian${OS_VERSION}_all.deb";;
-		"7.2_raspbian" ) local SRC="https://repo.zabbix.com/zabbix/7.2/release/raspbian/pool/main/z/zabbix-release/zabbix-release_latest_7.2+debian${OS_VERSION}_all.deb";;
-		"7.2_rhel" ) local SRC="https://repo.zabbix.com/zabbix/7.2/release/rhel/${OS_VERSION}/noarch/zabbix-release-latest-7.2.el${OS_VERSION}.noarch.rpm";;
-		"7.2_rocky" ) local SRC="https://repo.zabbix.com/zabbix/7.2/release/rocky/${OS_VERSION}/noarch/zabbix-release-latest-7.2.el${OS_VERSION}.noarch.rpm";;
-		"7.2_ubuntu" ) local SRC="https://repo.zabbix.com/zabbix/7.2/release/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_7.2+ubuntu${OS_VERSION}.04_all.deb";;
+		"8.0_almalinux" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/alma/${OS_VERSION}/noarch/zabbix-release-latest-${ZABBIX_VERSION}.el${OS_VERSION}.noarch.rpm";;
+		"8.0_debian" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/debian/pool/main/z/zabbix-release/zabbix-release_latest_${ZABBIX_VERSION}+debian${OS_VERSION}_all.deb";;
+		"8.0_raspbian" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/raspbian/pool/main/z/zabbix-release/zabbix-release_latest_${ZABBIX_VERSION}+debian${OS_VERSION}_all.deb";;
+		"8.0_rhel" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/rhel/${OS_VERSION}/noarch/zabbix-release-latest-${ZABBIX_VERSION}.el${OS_VERSION}.noarch.rpm";;
+		"8.0_rocky" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/rocky/${OS_VERSION}/noarch/zabbix-release-latest-${ZABBIX_VERSION}.el${OS_VERSION}.noarch.rpm";;
+		"8.0_ubuntu" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_${ZABBIX_VERSION}+ubuntu${OS_VERSION}.04_all.deb";;
 
-		"7.0_almalinux" ) local SRC="https://repo.zabbix.com/zabbix/7.0/alma/${OS_VERSION}/x86_64/zabbix-release-latest-7.0.el${OS_VERSION}.noarch.rpm";;
-		"7.0_debian" ) local SRC="https://repo.zabbix.com/zabbix/7.0/debian/pool/main/z/zabbix-release/zabbix-release_latest_7.0+debian${OS_VERSION}_all.deb";;
-		"7.0_raspbian" ) local SRC="https://repo.zabbix.com/zabbix/7.0/raspbian/pool/main/z/zabbix-release/zabbix-release_latest_7.0+debian${OS_VERSION}_all.deb";;
-		"7.0_rhel" ) local SRC="https://repo.zabbix.com/zabbix/7.0/rhel/${OS_VERSION}/x86_64/zabbix-release-latest-7.0.el${OS_VERSION}.noarch.rpm";;
-		"7.0_rocky" ) local SRC="https://repo.zabbix.com/zabbix/7.0/rocky/${OS_VERSION}/x86_64/zabbix-release-latest-7.0.el${OS_VERSION}.noarch.rpm";;
-		"7.0_ubuntu" ) local SRC="https://repo.zabbix.com/zabbix/7.0/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_7.0+ubuntu${OS_VERSION}.04_all.deb";;
+		"7.2_almalinux" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/alma/${OS_VERSION}/noarch/zabbix-release-latest-${ZABBIX_VERSION}.el${OS_VERSION}.noarch.rpm";;
+		"7.2_debian" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/debian/pool/main/z/zabbix-release/zabbix-release_latest_${ZABBIX_VERSION}+debian${OS_VERSION}_all.deb";;
+		"7.2_raspbian" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/raspbian/pool/main/z/zabbix-release/zabbix-release_latest_${ZABBIX_VERSION}+debian${OS_VERSION}_all.deb";;
+		"7.2_rhel" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/rhel/${OS_VERSION}/noarch/zabbix-release-latest-${ZABBIX_VERSION}.el${OS_VERSION}.noarch.rpm";;
+		"7.2_rocky" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/rocky/${OS_VERSION}/noarch/zabbix-release-latest-${ZABBIX_VERSION}.el${OS_VERSION}.noarch.rpm";;
+		"7.2_ubuntu" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/release/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_${ZABBIX_VERSION}+ubuntu${OS_VERSION}.04_all.deb";;
 
-		"6.0_almalinux" ) local SRC="https://repo.zabbix.com/zabbix/6.0/rhel/${OS_VERSION}/x86_64/zabbix-release-latest-6.0.el${OS_VERSION}.noarch.rpm";;
-		"6.0_debian" ) local SRC="https://repo.zabbix.com/zabbix/6.0/debian/pool/main/z/zabbix-release/zabbix-release_latest_6.0+debian${OS_VERSION}_all.deb";;
-		"6.0_raspbian" ) local SRC="https://repo.zabbix.com/zabbix/6.0/raspbian/pool/main/z/zabbix-release/zabbix-release_latest_6.0+debian${OS_VERSION}_all.deb";;
-		"6.0_rhel" ) local SRC="https://repo.zabbix.com/zabbix/6.0/rhel/${OS_VERSION}/x86_64/zabbix-release-latest-6.0.el${OS_VERSION}.noarch.rpm";;
-		"6.0_rocky" ) local SRC="https://repo.zabbix.com/zabbix/6.0/rocky/${OS_VERSION}/x86_64/zabbix-release-latest-6.0.el${OS_VERSION}.noarch.rpm";;
-		"6.0_ubuntu" ) local SRC="https://repo.zabbix.com/zabbix/6.0/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_6.0+ubuntu${OS_VERSION}.04_all.deb";;
+		"7.0_almalinux" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/alma/${OS_VERSION}/x86_64/zabbix-release-latest-7.0.el${OS_VERSION}.noarch.rpm";;
+		"7.0_debian" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/debian/pool/main/z/zabbix-release/zabbix-release_latest_7.0+debian${OS_VERSION}_all.deb";;
+		"7.0_raspbian" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/raspbian/pool/main/z/zabbix-release/zabbix-release_latest_7.0+debian${OS_VERSION}_all.deb";;
+		"7.0_rhel" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/rhel/${OS_VERSION}/x86_64/zabbix-release-latest-7.0.el${OS_VERSION}.noarch.rpm";;
+		"7.0_rocky" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/rocky/${OS_VERSION}/x86_64/zabbix-release-latest-7.0.el${OS_VERSION}.noarch.rpm";;
+		"7.0_ubuntu" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_7.0+ubuntu${OS_VERSION}.04_all.deb";;
+
+		"6.0_almalinux" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/rhel/${OS_VERSION}/x86_64/zabbix-release-latest-6.0.el${OS_VERSION}.noarch.rpm";;
+		"6.0_debian" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/debian/pool/main/z/zabbix-release/zabbix-release_latest_6.0+debian${OS_VERSION}_all.deb";;
+		"6.0_raspbian" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/raspbian/pool/main/z/zabbix-release/zabbix-release_latest_6.0+debian${OS_VERSION}_all.deb";;
+		"6.0_rhel" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/rhel/${OS_VERSION}/x86_64/zabbix-release-latest-6.0.el${OS_VERSION}.noarch.rpm";;
+		"6.0_rocky" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/rocky/${OS_VERSION}/x86_64/zabbix-release-latest-6.0.el${OS_VERSION}.noarch.rpm";;
+		"6.0_ubuntu" ) local SRC="https://repo.zabbix.com/zabbix/${ZABBIX_VERSION}/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_6.0+ubuntu${OS_VERSION}.04_all.deb";;
 	esac
 
 	local FILE="$(basename "$SRC")"
@@ -724,7 +736,7 @@ Usage: $0 [options]
 
 Options:
     --noninteractive  - Run in non-interactive mode, (will not ask for prompts)
-    --version=<string> - Version of Zabbix to install (5.0|6.0|7.0|latest) DEFAULT=7.0
+    --version=<string> - Version of Zabbix to install (5.0|6.0|7.0|8.0|latest) DEFAULT=latest
     --server=<string> - Hostname or IP of Zabbix server (optional unless non-interactive)
     --hostname=<string> - Hostname of local device for matching with a Zabbix host entry (optional unless non-interactive)
 
@@ -738,7 +750,7 @@ EOD
 
 # Parse arguments
 NONINTERACTIVE=0
-VERSION="7.0"
+VERSION="latest"
 ZABBIX_SERVER=""
 ZABBIX_AGENT_HOSTNAME=""
 while [ "$#" -gt 0 ]; do
@@ -767,7 +779,7 @@ done
 
 
 if [ "$VERSION" == "latest" ]; then
-	VERSION="7.2"
+	VERSION="8.0"
 fi
 
 # User prompts (if not in non-interactive mode)
@@ -791,7 +803,42 @@ fi
 zabbix_repo_setup "$VERSION"
 
 # Install the agent
-package_install "zabbix-agent2" "zabbix-agent2-plugin-*"
+package_install "zabbix-agent2"
+
+# Install only the agent2 plugins whose monitoring target is present on this host.
+# The plugin packages exist in the repo regardless of what is installed locally, but
+# plugins for absent targets (e.g. mssql without unixODBC) can prevent the agent
+# from starting, so gate each plugin on its underlying target binary.
+# ember-plus monitors network Ember Plus meters and is intentionally not installed.
+ZABBIX_AGENT2_PLUGINS=(
+	"ceph=ceph"
+	"mongodb=mongod|mongo"
+	"mssql=odbcinst"
+	"nvidia-gpu=nvidia-smi"
+	"postgresql=psql|postgres"
+)
+ZABBIX_AGENT2_PLUGINS_INSTALLED=""
+ZABBIX_AGENT2_PLUGINS_SKIPPED=""
+for PLUGIN_SPEC in "${ZABBIX_AGENT2_PLUGINS[@]}"; do
+	PLUGIN="${PLUGIN_SPEC%%=*}"
+	PLUGIN_TARGETS="${PLUGIN_SPEC#*=}"
+	PLUGIN_TARGET_FOUND=0
+	OLD_IFS="$IFS"; IFS='|'
+	for PLUGIN_TARGET in $PLUGIN_TARGETS; do
+		if cmd_exists "$PLUGIN_TARGET"; then
+			PLUGIN_TARGET_FOUND=1
+			break
+		fi
+	done
+	IFS="$OLD_IFS"
+	if [ "$PLUGIN_TARGET_FOUND" -eq 1 ]; then
+		package_install "zabbix-agent2-plugin-${PLUGIN}"
+		ZABBIX_AGENT2_PLUGINS_INSTALLED="${ZABBIX_AGENT2_PLUGINS_INSTALLED} ${PLUGIN}"
+	else
+		echo "Plugin skipped, monitoring target not found on this host: zabbix-agent2-plugin-${PLUGIN} (looked for: ${PLUGIN_TARGETS//|/, })"
+		ZABBIX_AGENT2_PLUGINS_SKIPPED="${ZABBIX_AGENT2_PLUGINS_SKIPPED} ${PLUGIN}"
+	fi
+done
 
 # Ensure the extra defines directory exists
 [ -d "$ZABBIX_AGENT_CONFIGURATION_EXTRAS" ] || mkdir -p "$ZABBIX_AGENT_CONFIGURATION_EXTRAS"
@@ -807,8 +854,10 @@ systemctl restart zabbix-agent2
 systemctl enable zabbix-agent2
 
 print_header 'Zabbix agent2 installed'
-echo "Agent Version:   $VERSION"
-echo "Zabbix Server:   $ZABBIX_SERVER"
-echo "Device Hostname: $ZABBIX_AGENT_HOSTNAME"
+echo "Agent Version:     $VERSION"
+echo "Zabbix Server:     $ZABBIX_SERVER"
+echo "Device Hostname:   $ZABBIX_AGENT_HOSTNAME"
+echo "Plugins Installed: ${ZABBIX_AGENT2_PLUGINS_INSTALLED:-none}"
+echo "Plugins Skipped:   ${ZABBIX_AGENT2_PLUGINS_SKIPPED:-none}"
 echo ''
 echo 'If you have not done so already, please create a new Host in Zabbix for this device.'
